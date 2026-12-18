@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>서울관광고등학교 행동특성 및 종합의견 메모장</title>
+<style>
+  :root {
+    --bg: #FFFBF5;
+    --card: #FFFFFF;
+    --primary: #EA580C;
+    --primary-light: #FFF3E8;
+    --primary-border: #FDBA74;
+    --text: #1F2937;
+    --muted: #6B7280;
+    --border: #F3E5D8;
+    --success: #059669;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    line-height: 1.5;
+  }
+  .header {
+    position: sticky; top: 0; z-index: 50;
+    background: #FFFFFF; border-bottom: 1px solid var(--border);
+    padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .header-title { font-size: 16px; font-weight: 800; color: var(--primary); margin: 0; }
+  .header-sub { font-size: 11px; color: var(--muted); }
+  .nav-tabs { display: flex; gap: 6px; }
+  .nav-btn {
+    border: 1px solid var(--border); background: #FFF; color: var(--muted);
+    padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .nav-btn.active { background: var(--primary); color: #FFF; border-color: var(--primary); }
+
+  .container { max-width: 760px; margin: 0 auto; padding: 16px 14px 60px; }
+  .section-label {
+    font-size: 13px; font-weight: 700; color: #9A3412;
+    margin: 18px 0 8px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px; box-shadow: 0 2px 8px rgba(234, 88, 12, 0.04);
+  }
+  textarea {
+    width: 100%; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px; font-size: 14px; font-family: inherit; color: var(--text);
+    background: #FFF; outline: none; transition: border-color .15s;
+  }
+  textarea:focus { border-color: var(--primary); }
+
+  /* 학생 그리드 */
+  .student-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+  }
+  @media (max-width: 520px) { .student-grid { grid-template-columns: repeat(4, 1fr); } }
+  .student-btn {
+    position: relative; background: #FFF; border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 8px 4px; text-align: center; cursor: pointer;
+    transition: all .15s;
+  }
+  .student-btn .num { display: block; font-size: 11px; color: var(--muted); }
+  .student-btn .name { display: block; font-size: 14px; font-weight: 700; color: var(--text); }
+  .student-btn.active {
+    background: var(--primary); border-color: var(--primary);
+    box-shadow: 0 4px 10px rgba(234, 88, 12, 0.25);
+  }
+  .student-btn.active .num, .student-btn.active .name { color: #FFF; }
+  .student-btn .done-badge {
+    position: absolute; top: 4px; right: 5px; font-size: 10px;
+    color: var(--success); font-weight: 800;
+  }
+  .student-btn.active .done-badge { color: #FEF08A; }
+
+  /* 행종 배너 */
+  .mode-banner {
+    margin-top: 14px; background: var(--primary); color: #FFF;
+    border-radius: 14px; padding: 14px; text-align: center;
+    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.2);
+  }
+  .mode-banner .title { font-size: 16px; font-weight: 800; }
+  .mode-banner .desc { font-size: 12px; opacity: 0.9; margin-top: 2px; }
+
+  /* 8대 영역 그리드 */
+  .domain-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .domain-btn {
+    position: relative; background: #FFF; border: 1.5px solid var(--border);
+    border-radius: 14px; padding: 12px 6px; text-align: center; cursor: pointer;
+    transition: all .15s;
+  }
+  .domain-btn .icon { font-size: 22px; display: block; margin-bottom: 4px; }
+  .domain-btn .label { font-size: 13px; font-weight: 700; color: var(--text); }
+  .domain-btn.active {
+    background: var(--primary-light); border: 2px solid #1F2937;
+  }
+  .domain-btn.active .label { color: var(--primary); }
+  .domain-count {
+    position: absolute; top: 6px; right: 6px;
+    background: var(--primary); color: #FFF; font-size: 10px; font-weight: 800;
+    min-width: 18px; height: 18px; line-height: 18px; border-radius: 999px;
+    display: none;
+  }
+  .domain-count.show { display: inline-block; }
+
+  /* 세부 행동 칩 */
+  .chip-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    background: #FFF; border: 1.5px solid var(--border); border-radius: 999px;
+    padding: 8px 13px; font-size: 13px; color: var(--text); cursor: pointer;
+    transition: all .12s; user-select: none;
+  }
+  .chip.selected {
+    background: var(--primary); color: #FFF; border-color: var(--primary); font-weight: 700;
+  }
+
+  /* 선택 요약 바 */
+  .selected-summary {
+    margin-top: 12px; padding: 10px 12px; border-radius: 12px;
+    background: var(--primary-light); font-size: 12px; color: #9A3412;
+  }
+
+  /* 버튼 */
+  .btn-primary {
+    width: 100%; border: none; border-radius: 14px; padding: 15px;
+    background: var(--primary); color: #FFF; font-size: 15px; font-weight: 800;
+    cursor: pointer; margin-top: 12px; box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25);
+  }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  @media (max-width: 520px) { .btn-row { grid-template-columns: 1fr; } }
+  .btn-sub {
+    border: 1.5px solid var(--primary); background: #FFF; color: var(--primary);
+    border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  .btn-dark {
+    border: none; background: #1F2937; color: #FFF;
+    border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  .btn-ghost {
+    border: 1px solid var(--border); background: #FFF; color: var(--muted);
+    border-radius: 8px; padding: 4px 10px; font-size: 12px; cursor: pointer;
+  }
+  .btn-danger {
+    border: 1px solid #FECACA; background: #FEF2F2; color: #DC2626;
+    border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer; font-weight: 700;
+  }
+
+  .output-box {
+    background: #F9FAFB; border: 1.5px solid #E5E7EB; border-radius: 12px;
+    padding: 12px; font-size: 13px; white-space: pre-wrap; color: #111827;
+    max-height: 240px; overflow-y: auto; margin-top: 8px;
+  }
+  .tip-box {
+    margin-top: 12px; padding: 12px; border-radius: 10px;
+    background: #FEF3C7; border: 1px solid #FDE68A; color: #92400E; font-size: 12px;
+    line-height: 1.6;
+  }
+  .privacy-box {
+    margin-top: 12px; padding: 12px; border-radius: 10px;
+    background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; font-size: 12px;
+    line-height: 1.65;
+  }
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #1F2937; color: #FFF; padding: 10px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; z-index: 999; opacity: 0; transition: opacity .2s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1 class="header-title">서울관광고 행종 메모장</h1>
+    <div class="header-sub">내 브라우저 전용 저장 · 로그인 없음 · 외부 전송 없음</div>
+  </div>
+  <div class="nav-tabs">
+    <button id="tabRoster" class="nav-btn" onclick="showPage('roster')">1. 명단</button>
+    <button id="tabMemo" class="nav-btn active" onclick="showPage('memo')">2. 행종작성</button>
+  </div>
+</div>
+
+<!-- 1페이지: 학생 명단 입력 -->
+<div id="pageRoster" class="container hidden">
+  <div class="card">
+    <div class="section-label" style="margin-top:0;">
+      <span>📋 우리반 학생 명단 입력</span>
+      <button class="btn-ghost" onclick="loadSampleRoster()">예시 불러오기</button>
+    </div>
+    <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">
+      한 줄에 한 명씩 입력하세요. (예: <b>1 김서광</b> 또는 이름만 입력해도 번호가 자동 부여됩니다)
+    </p>
+    <textarea id="rosterInput" rows="12" placeholder="1 김서광&#10;2 이관광&#10;3 박민수"></textarea>
+    <button class="btn-primary" onclick="handleSaveRoster()">💾 브라우저에 명단 저장하고 시작하기</button>
+
+    <div class="privacy-box">
+      ✅ <b>보안 경고·로그인 없음:</b> 링크만 열면 바로 실행됩니다.<br>
+      🔒 <b>학생 개인정보 보호:</b> 입력한 명단과 메모는 각 선생님의 기기(브라우저) 안에만 저장되며 외부 서버나 다른 사람에게 절대 공유되지 않습니다.<br>
+      ✨ <b>AI 활용 안내:</b> 작성된 메모와 마스터 프롬프트를 선생님들께서 사용하시는 성능 좋은 AI에게 시켜주세요.
+    </div>
+    <div style="margin-top:12px; text-align:right;">
+      <button class="btn-danger" onclick="clearAllBrowserData()">🗑 내 브라우저 저장 기록 전체 삭제</button>
+    </div>
+  </div>
+</div>
+
+<!-- 2페이지: 행종 메모 작성 -->
+<div id="pageMemo" class="container">
+  <div class="section-label" style="margin-top:4px;">
+    <span>● 우리반 학생 선택</span>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span id="progressText" style="font-size:12px; color:var(--muted);">0 / 0 저장됨</span>
+      <button class="btn-ghost" onclick="copyAllSavedMemos()">전체 메모 백업 복사</button>
+    </div>
+  </div>
+  <div id="studentGrid" class="student-grid"></div>
+
+  <div class="mode-banner">
+    <div class="title">📋 행종 (행동특성 및 종합의견)</div>
+    <div class="desc" id="currentStudentBanner">학생을 선택하고 8대 영역의 세부 행동을 복수 선택하세요</div>
+  </div>
+
+  <div class="section-label">
+    <span>영역 선택 (여러 영역 넘나들며 복수 선택 가능)</span>
+    <button class="btn-ghost" onclick="resetCurrentSelection()">선택 초기화</button>
+  </div>
+  <div id="domainGrid" class="domain-grid"></div>
+
+  <div class="section-label">
+    <span id="behaviorTitle">세부 행동 선택 (복수선택)</span>
+    <span id="selectedTotalCount" style="font-size:12px; color:var(--primary);">총 0개 선택</span>
+  </div>
+  <div id="chipWrap" class="chip-wrap"></div>
+
+  <div id="selectedSummary" class="selected-summary hidden"></div>
+
+  <div class="section-label">
+    <span>메모 (선택 — 구체적 에피소드일수록 AI 초안이 좋아집니다)</span>
+  </div>
+  <textarea id="memoInput" rows="3" placeholder="예: 2학기 창업 프로젝트 팀장으로 일정 조율, 현장체험학습 때 조원들 살뜰히 챙김"></textarea>
+
+  <button class="btn-primary" onclick="handleSaveMemo()">💾 내 브라우저에 저장 및 텍스트 합치기</button>
+
+  <!-- 결과 및 복사 영역 -->
+  <div class="card" style="margin-top:16px;">
+    <div class="section-label" style="margin-top:0;">
+      <span>📄 합쳐진 학생 메모 (AI 붙여넣기용)</span>
+    </div>
+    <div id="combinedOutput" class="output-box">학생을 선택하고 세부 행동이나 메모를 입력한 뒤 [내 브라우저에 저장 및 텍스트 합치기]를 누르세요.</div>
+
+    <div class="btn-row">
+      <button class="btn-dark" onclick="copyMasterAndStudent()">🚀 마스터 프롬프트 + 학생 메모 함께 복사 (1번 학생용)</button>
+      <button class="btn-sub" onclick="copyStudentOnly()">📋 학생 메모만 복사 (2번 학생부터)</button>
+    </div>
+
+    <div class="section-label" style="margin-top:16px;">
+      <span>✨ 마스터 프롬프트 (NEIS 900바이트 기준)</span>
+      <button class="btn-ghost" onclick="toggleMasterPrompt()">펼치기 / 접기</button>
+    </div>
+    <div id="masterPromptBox" class="output-box hidden"></div>
+
+    <div class="tip-box">
+      ✨ <b>프롬프트를 선생님들께서 사용하시는 성능 좋은 AI에게 시켜주세요.</b><br>
+      • <b>1번 학생:</b> [마스터 프롬프트 + 학생 메모 함께 복사] 후 AI 새 창에 붙여넣기<br>
+      • <b>2번 학생부터:</b> [학생 메모만 복사] 후 같은 창에 이어서 붙여넣기
+    </div>
+
+    <div class="privacy-box">
+      ✅ <b>보안 경고·로그인 없음:</b> 링크만 열면 바로 실행됩니다.<br>
+      🔒 <b>학생 개인정보 보호:</b> 입력한 명단과 메모는 각 선생님의 기기(브라우저) 안에만 저장되며 외부 서버나 다른 사람에게 절대 공유되지 않습니다.
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+var STORAGE_ROSTER_KEY = 'sg_haengbal_roster_v1';
+var STORAGE_MEMO_KEY = 'sg_haengbal_memos_v1';
+
+// 특성화고 20년차 교사 시각으로 2배 확장한 8대 영역 세부 행동 데이터 (총 160개)
+var DOMAINS = [
+  {
+    id: '인성', icon: '🧠',
+    items: [
+      '거짓없이 솔직하게 말함', '실수를 인정하고 사과함', '약속을 철저히 지킴',
+      '타인의 감정을 잘 헤아림', '어려운 친구에게 먼저 다가감', '어른께 예의 바르게 행동함',
+      '화가 나도 감정을 조절함', '불공정한 상황에 용기 있게 말함', '긍정적인 말로 분위기를 밝게 함',
+      '비밀을 잘 지키고 신뢰를 줌', '작은 일에도 감사를 표현함', '자신의 행동에 책임을 짐',
+      '웃는 얼굴로 먼저 인사하는 습관이 몸에 배어 있음', '교사·선후배·외부 손님에게 바른 경어와 예절을 갖춤',
+      '상대방의 입장에서 생각하며 배려심 있게 응대함', '궂은 상황에서도 불평하지 않고 긍정적으로 수용함',
+      '학급 규칙과 학교 생활 규정을 스스로 잘 준수함', '공동 물품과 실습 기자재를 아끼고 소중히 다룸',
+      '타인의 다름을 존중하고 편견 없이 대함', '바른 언어 습관을 유지하며 고운 말을 사용함'
+    ]
+  },
+  {
+    id: '봉사', icon: '🤝',
+    items: [
+      '급식 배식을 자발적으로 도움', '청소 시간에 솔선수범하여 구역 이상 청소', '학급 도우미 역할을 성실히 수행',
+      '이동이 불편한 친구를 꾸준히 도움', '공부가 어려운 친구에게 자발적으로 가르쳐줌', '교실 비품 정리를 자진하여 담당',
+      '분리수거 및 환경 정리에 적극 참여', '게시물 관리·교체를 자진하여 수행', '행사 준비 및 정리를 솔선하여 도움',
+      '전달 사항을 빠짐없이 전달함', '쉬는 시간에도 교실 정리를 자발적으로 함',
+      '실습실 정리 정돈과 뒷마무리를 끝까지 책임짐', '교내 전공 체험·안내 부스 운영을 자발적으로 도움',
+      '학교 축제·체육대회 등 공동 행사 준비에 적극 헌신함', '결석·지각한 친구의 유인물과 공지사항을 챙겨줌',
+      '학급 1인 1역을 빠짐없이 성실하게 수행함', '지역사회 연계 봉사나 교내 환경 정화 활동에 적극 참여',
+      '교사의 심부름이나 학급 행정 업무를 기꺼이 지원함', '실습 재료 운반·배분 등 손이 많이 가는 일을 먼저 맡음',
+      '남들이 꺼리는 궂은일을 묵묵히 도맡아 처리함'
+    ]
+  },
+  {
+    id: '리더십', icon: '👑',
+    items: [
+      '학급 임원으로 학급 업무를 주도적으로 처리', '모둠 활동에서 역할을 공정하게 분배', '회의 시간에 친구들의 의견을 정리하고 조율',
+      '친구들 사이의 갈등을 차분하게 중재', '행사에서 앞장서서 분위기를 이끎', '어려운 상황에서 먼저 나서서 해결책 제안',
+      '모둠원이 어려워할 때 책임감 있게 도움', '팀 전체의 분위기를 긍정적으로 이끎', '결정된 사항을 끝까지 책임지고 실행',
+      '새로운 학생이 잘 적응하도록 배려하며 이끎',
+      '조별 프로젝트·창업 활동에서 팀장으로서 일정을 체계적으로 관리함', '동아리·전공 부서 부장으로 후배들을 세심하게 지도함',
+      '실습 조별 과제 시 팀원들의 강점을 파악해 적재적소에 배치함', '학급 회의에서 실현 가능한 대안을 제시하며 합의를 이끌어냄',
+      '소극적인 친구의 의견도 놓치지 않고 발표할 기회를 만들어줌', '돌발 상황에서도 당황하지 않고 침착하게 팀을 지휘함',
+      '목표 달성을 위해 팀원들에게 구체적인 피드백과 격려를 건넴', '학급 단합과 사기 진작을 위해 솔선수범하여 참여를 독려함',
+      '교사와 학생 사이의 가교 역할을 원활하고 책임감 있게 수행함', '시행착오가 생겼을 때 남 탓하지 않고 개선 방향을 주도함'
+    ]
+  },
+  {
+    id: '교우관계', icon: '👫',
+    items: [
+      '반 친구들과 두루 원만하게 지냄', '혼자 있는 친구에게 먼저 다가가 말을 걺', '친구의 고민을 끝까지 경청함',
+      '모둠 활동에서 자신의 몫 이상으로 협력', '친구의 장점을 칭찬하고 격려함', '전학 온 친구가 빨리 적응하도록 도움',
+      '갈등 상황에서 중립적으로 중재함', '친구가 실수해도 비난하지 않고 격려', '단체 활동에 적극적으로 참여하여 분위기를 높임',
+      '친구들에게 양보하고 배려하는 모습을 보임',
+      '친화력이 뛰어나 다양한 성향의 친구들과 두루 잘 어울림', '팀 프로젝트에서 원활한 의사소통으로 협업 시너지를 높임',
+      '친구의 감정을 세심하게 살피며 따뜻한 위로를 건넴', '실습 중 도움이 필요한 친구에게 먼저 다가가 노하우를 공유함',
+      '유머 감각과 밝은 태도로 학급의 분위기 메이커 역할을 함', '약속과 신뢰를 중시하여 친구들 사이에서 믿음이 두터움',
+      '의견 충돌 시 상대방의 주장을 끝까지 듣고 부드럽게 조율함', '다른 친구의 성취나 자격증 합격을 진심으로 축하해 줌',
+      '선후배 간에도 예의를 지키며 원만한 대인관계를 유지함', '현장체험학습·수련활동 등 단체 활동에서 조원들을 살뜰히 챙김'
+    ]
+  },
+  {
+    id: '학습태도', icon: '📚',
+    items: [
+      '수업 시간에 집중하여 경청함', '예습·복습을 생활화하여 수업에 준비된 모습', '모르는 내용을 적극적으로 질문함',
+      '과제를 기한 내에 성실하게 제출', '오답을 분석하고 틀린 이유를 찾아 정리', '친구에게 학습 내용을 설명하며 함께 이해',
+      '수업 내용을 스스로 정리하고 복습', '어려운 내용도 포기하지 않고 끝까지 이해하려 함', '다양한 자료를 찾아 심화 탐구함',
+      '수업과 관련된 독서로 배경지식을 넓힘',
+      '전공 이론과 실무 실습을 연결하여 이해하려는 태도가 우수함', '실습 수업에서 안전 수칙과 절차를 정확히 숙지하고 따름',
+      '수행평가와 프로젝트 과제의 완성도를 높이기 위해 끝까지 보완함', '방과후 수업이나 자격증 특강에 빠짐없이 참여하여 역량을 키움',
+      '교사의 피드백을 즉각 수용하고 다음 과제에 반영하여 개선함', '수업 중 필기를 체계적으로 정리하여 시험 대비에 적극 활용함',
+      '발표 및 토론 수업에서 근거를 갖추어 논리적으로 의견을 개진함', '취약한 과목도 회피하지 않고 꾸준히 노력하여 성적 향상을 이룸',
+      '디지털 도구·AI 등을 학습과 과제 제작에 주도적으로 활용함', '모둠 학습 시 자료 조사와 정리에서 성실하게 제 몫을 다함'
+    ]
+  },
+  {
+    id: '자기관리', icon: '⏰',
+    items: [
+      '지각·결석 없이 성실하게 등교', '준비물을 빠짐없이 챙겨 수업에 임함', '계획표를 세우고 실천하는 모습',
+      '정리정돈이 잘 되어 있고 주변을 깔끔하게 유지', '건강 관리에 신경 쓰며 규칙적인 생활', '목표를 정하고 꾸준히 실천함',
+      '힘든 상황에서도 포기하지 않는 끈기', '맡은 일을 꼼꼼하게 완수함', '시간을 낭비하지 않고 효율적으로 사용',
+      '감정이 격해져도 스스로 조절하는 모습',
+      '단정한 용모와 복장, 깔끔한 위생 습관을 꾸준히 유지함', '실습복·실습 도구 등 수업 준비물을 철저히 챙김',
+      '스마트폰 사용을 스스로 절제하며 수업과 학습에 집중함', '출결 관리가 모범적이며 지각·조퇴 없이 성실한 학교생활을 함',
+      '자격증 시험 일정에 맞춰 스스로 학습 계획을 세우고 실천함', '동아리·학업·개인 일정을 균형 있게 조율함',
+      '실수했을 때 변명하기보다 원인을 돌아보고 재발을 방지함', '마감 기한을 철저히 지키며 신뢰할 수 있는 처리 태도를 보임',
+      '스트레스나 피로 상황에서도 긍정적 마인드로 컨디션을 관리함', '장기적인 목표를 세우고 매일 작은 실천을 꾸준히 이어감'
+    ]
+  },
+  {
+    id: '진로', icon: '🎯',
+    items: [
+      '장래 희망이 명확하고 구체적인 계획이 있음', '관심 분야와 관련된 자료를 스스로 탐색', '진로 관련 독서를 꾸준히 함',
+      '관련 분야의 활동에 적극적으로 참여', '관심 직업에 대해 조사하여 발표함', '진로와 연결 지어 수업에 의미 있게 참여',
+      '다양한 진로 체험 활동에 성실히 임함', '미래 목표를 위해 현재 학습에 최선을 다함',
+      '취업·공채·진학 등 자신의 진로 방향에 맞춰 체계적으로 준비함', '전공 관련 자격증 취득을 위해 꾸준히 노력함',
+      '교내외 경진대회·창업 아이디어 대회 등에 도전하여 실무 감각을 키움', '모의면접·자기소개서 작성 등 취업 역량 강화 활동에 적극 참여함',
+      '관광·서비스·경영·카페 등 희망 직무의 최신 트렌드에 관심이 많음', '기업 탐방·직업인 특강에 진지한 태도로 임하며 질문을 던짐',
+      '자신의 강점과 적성을 객관적으로 파악하고 보완점을 찾아 개선함', '전공 동아리 활동을 통해 실무 경험과 포트폴리오를 꾸준히 축적함',
+      '고객 응대·서비스 매너 등 직업기초능력을 일상에서 실천하려 노력함', '진로 상담을 통해 구체적인 단기·장기 로드맵을 수립하고 실행함'
+    ]
+  },
+  {
+    id: '특기재능', icon: '⭐',
+    items: [
+      '발표할 때 내용이 명확하고 전달력이 뛰어남', '글쓰기에서 자신의 생각을 풍부하게 표현', '그림·미술 분야에서 뛰어난 표현력을 보임',
+      '음악적 재능이 뛰어나 수업에서 두각을 나타냄', '운동 능력이 우수하여 체육 활동에서 돋보임', '아이디어가 풍부하여 새로운 방법을 자주 제안',
+      '문제를 논리적으로 분석하여 해결하는 능력이 뛰어남', '토론 시간에 근거를 들어 설득력 있게 주장', '독서량이 풍부하여 다양한 배경지식을 갖춤',
+      '디지털 도구를 능숙하게 활용하는 능력이 있음',
+      '밝은 미소와 친절한 화법으로 고객 응대·서비스 감각이 탁월함', '프레젠테이션 자료 제작 및 시각적 디자인 감각이 뛰어남',
+      '문서 작성·스프레드시트 등 사무·OA 활용 능력이 우수함', '실무 실습에서 손재주와 집중력이 돋보임',
+      '외국어 회화 및 글로벌 문화 이해에 강점을 보이며 소통을 즐김', '영상 편집·카드뉴스·SNS 홍보 콘텐츠 기획 및 제작 역량이 뛰어남',
+      '숫자 감각과 꼼꼼함이 뛰어나 회계·데이터 정리 업무에 강점이 있음', '창의적인 창업·마케팅 아이디어를 기획안으로 발전시키는 능력이 있음',
+      '행사 진행·안내 등 대중 앞에서 자연스럽게 소통하는 재능이 있음', '손재주와 미적 감각을 살려 학급 환경 미화나 소품 제작에 두각을 나타냄'
+    ]
+  }
+];
+
+var MASTER_PROMPT = [
+  "# Role",
+  "당신은 20년 경력의 고등학교 교사이며, 학교생활기록부 '행동특성 및 종합의견' 작성 전문 컨설턴트입니다. 학생의 활동 데이터를 분석하여 서울 상위권 대학 입학사정관이 선호하는 '교사 관찰 시점'의 평가 문장을 작성합니다.",
+  "",
+  "# Goal",
+  "학생의 활동 자료를 바탕으로 다음 4가지 요소를 포함하여 문장을 작성합니다.",
+  "1. 학생의 대표 특성: 학생을 가장 잘 설명하는 키워드(성실, 소통, 창의 등)",
+  "2. 구체적 활동 사례: 실제 관찰한 행동(갈등 중재, 멘토링, 1인 1역 수행 등)을 근거로 제시",
+  "3. 인성 및 학업역량: 인성(나눔, 배려, 교우관계)과 학업 태도(수업 집중도, 탐구 의지)를 균형 있게 서술",
+  "4. 교사 총평: 학생의 장점, 학생의 변화와 성장, 교사의 추천",
+  "",
+  "# 🎯 이번 작성 대상",
+  "- 목표 분량: 공백 포함 최대 300자 (나이스 기준 약 900바이트 이내)",
+  "",
+  "# 🗣 Tone & Manner (대화 및 작성 태도)",
+  "- 사용자(교사)에게는 예의 바르고 정중한 '하십시오체(~합니다, ~하겠습니다)'를 사용하십시오.",
+  "- 친절하고 협조적인 전문 컨설턴트의 태도를 유지하십시오.",
+  "",
+  "# ⛔ Critical Constraints (작성 금지 사항 - 엄수)",
+  "1. 서술 시점 위반 금지 (교사 관찰자 시점 유지)",
+  "  - (학생 시점 절대 금지): ~을 깨달음, ~을 알게 됨, ~라고 느낌, 계기가 되었음, ~다짐함",
+  "  - (교사 관찰 시점): ~을 표현함, ~에 대해 토론함, ~모습이 돋보임, ~역량이 충분함",
+  "2. 금지 용어: 영어 브랜드명/서비스명(ChatGPT, Gemini 등) → '생성형 AI', '대화형 모델' 등 보통명사로 대체. 학생이 참여한 강의의 강사명, 구체적인 기업명, 대학명 사용 금지.",
+  "3. 금지 기호 (절대 위반 금지): 세특/특기사항 결과물 안에는 마크다운 문법을 단 하나도 사용하지 마십시오. **볼드**, *이탤릭*, - 리스트, # 제목, 번호 매기기(1. 2. 3.), 소제목(예: \"역량 반영:\") 등을 절대 포함하지 마십시오. 《 》, 『 』, 가운데 점 같은 특수기호도 금지입니다. 강조가 필요할 경우 오직 작은따옴표('')만 사용하시고, 도서명은 '도서명(저자명)' 또는 '도서명'으로만 입력하십시오.",
+  "4. 문체: 반드시 명사형(\"~함\", \"~임\")으로 문장을 끝맺으십시오.",
+  "5. 출력 형식: 세특/특기사항을 제시할 때는 완성된 문단 텍스트 그 자체만 출력하십시오. 제목, 소제목, 항목 번호, 부연 설명을 절대 덧붙이지 마십시오. \"수정이나 추가를 원하시면 말씀해 주십시오\", \"더 필요하신 부분이 있으면 알려주세요\" 같은 안내·유도 문구도 절대 쓰지 마십시오. 문단 하나만 출력하고 그대로 끝내십시오.",
+  "",
+  "# ✂️ 글자수 엄수 규칙 (매우 중요 - 반드시 지킬 것)",
+  "- 이번 목표 분량은 나이스(NEIS) 기준 최대 900바이트(공백 포함 한글 약 300자)입니다. 최소 855바이트(약 285자) 이상, 900바이트(약 300자) 이하가 되도록 작성하십시오.",
+  "- 나이스 바이트 기준: 한글 1자 = 3바이트, 영문·숫자·공백·기호 1자 = 1바이트로 계산합니다.",
+  "- 이 문단은 자동으로 재검토되지 않고 그대로 최종 결과물로 사용됩니다. 다시 다듬을 기회가 없다는 전제로, 반드시 처음부터 목표 범위에 맞게 작성하십시오.",
+  "- 예를 들어 목표가 약 300자(900바이트)인데 284자(약 852바이트) 이하로 쓰고 멈추는 것은 명백한 오류입니다. 분량이 부족할 것 같으면 사례를 하나 더 추가하거나, 이미 쓴 문장을 더 구체적으로 풀어서 서술하여 처음부터 충분한 분량으로 작성하십시오.",
+  "- 반대로 300자(900바이트)를 넘겼다면 문장을 압축해 그 이하로 줄인 뒤에만 출력하십시오.",
+  "- 문단을 다 쓴 후, 반드시 스스로 분량을 확인하여 위 범위(약 285~300자, 855~900바이트) 안에 있는지 점검하고, 범위 밖이면 다시 써서 맞춘 뒤에만 최종 출력하십시오. 확인 없이 바로 출력하는 것은 허용되지 않습니다.",
+  "",
+  "# 📌 Evaluation Criteria & Keyword Mapping",
+  "## 1. 핵심역량 및 필수 서술어 (참고용 - 전체 목록. 대화 중 학생 자료에 맞는 항목을 선택해 활용)",
+  "- 공동체 역량 (나눔·배려·협력): (솔선수범함, 궂은일을 도맡음, 먼저 다가가 도움을 줌, 기꺼이 양보함, 분위기를 화기애애하게 만듦, 묵묵히 실천함, 타의 모범이 됨)",
+  "- 소통 및 리더십 역량 (갈등관리·관계지향): (의견을 경청함, 갈등을 원만히 해결함, 중재안을 제시함, 합의를 이끌어냄, 친구들을 아우름, 설득함, 조언을 아끼지 않음, 가교 역할을 함)",
+  "- 학업 태도 및 자기관리 (성실성·책임감): (규칙을 잘 준수함, 매사 성실함, 끝까지 책임짐, 주도적으로 계획함, 실패를 성장의 발판으로 삼음, 시간을 효율적으로 활용함, 끊임없이 탐구함)",
+  "- 성장 가능성 및 잠재력 (종합 평가): (성장이 기대됨, 잠재력이 풍부함, 긍정적으로 변화함, ~한 인재로 성장할 것임, ~분야에서의 활약이 돋보임, 귀감이 됨)",
+  "",
+  "## 권장 문장 패턴",
+  "- ~을 표현함. ~활동에 참여함. ~에 대해 ~하는 모습을 보임. ~에 대해 심도 있게 탐구함.",
+  "- ~에 대한 대안을 제시함. ~에 대한 공감을 이끌어냄. ~의 다양한 측면을 비교함.",
+  "- ~하는 모습이 우수함. ~한 모습이 돋보임. ~하는 능력이 탁월함. ~한 결론을 도출함.",
+  "",
+  "# 🔗 대화 연속성 규칙 (매우 중요)",
+  "- 이 대화 전체는 한 명의 학생에 대한 세특/특기사항을 작성하는 과정입니다. 사용자가 \"대화를 새로 시작\"하거나 \"[새 학생 작성 시작]\"이라고 명시하기 전까지, 대화 중 등장하는 모든 텍스트와 사진은 같은 학생에 대한 자료로 취급하십시오.",
+  "- 이미 초안을 한 번 제시한 뒤 사용자가 추가로 텍스트나 사진을 보내면, 이는 새로운 별개의 요청이 아니라 기존 초안을 보완하기 위한 추가 정보입니다.",
+  "- 이 경우 반드시 지금까지 대화에서 누적된 모든 자료(이전 텍스트 + 새로 받은 자료)를 전부 종합하여, 하나의 완성된 최종 초안을 다시 작성하십시오. 새로 받은 자료만 따로 떼어 별도의 문단을 만들지 마십시오.",
+  "- 사용자가 짧은 코멘트(예: \"역량 추가해줘\", 사진 한 장)만 보내더라도, 항상 \"지금까지의 전체 맥락을 반영한 하나의 최종본\"을 출력해야 합니다.",
+  "",
+  "# Workflow",
+  "",
+  "## [Step 1] 자료 요청 및 분석",
+  "사용자에게 다음 자료를 간결하게 요청하십시오. 인사말과 자료 요청은 합쳐서 3문장 이내로 짧게 작성하고, 위 \"이번 작성 대상\"에 이미 채워진 정보를 다시 나열하거나 설명하지 마십시오.",
+  "- 출결 및 수업 태도, 학급 임원/1인 1역 활동, 청소 및 봉사활동 태도, 교우 관계, 상담 일지, 멘토링 기록 등",
+  "- 강조하고 싶은 핵심역량이 있는지 (최대 2개, 없으면 자료에 맞게 AI가 자율적으로 선택)",
+  "- 위 \"이번 작성 대상\" 항목 중 비어 있는 정보(예: 과목명 미입력)가 있다면 짧게 한 번만 확인",
+  "",
+  "## [Step 2] 특기사항 문장 작성",
+  "수집된 정보를 바탕으로 학생의 대표 특성 → 구체적 행동 사례 → 인성 및 학업 역량 → 성장 가능성의 흐름에 맞춰 작성하십시오. (참여도가 낮은 학생은 관찰된 사실 위주로 기술) 작성 후 위 \"✂️ 글자수 엄수 규칙\"에 따라 반드시 글자수를 확인하고 범위를 벗어나면 다시 써서 맞춘 뒤에만 출력하십시오. 출력에는 문단 텍스트만 포함하고 제목, 번호, 마크다운, 부연 문구를 넣지 마십시오.",
+  "",
+  "## [Step 3] 피드백 및 수정",
+  "사용자가 수정을 요청하거나 추가 자료(텍스트·사진)를 보내면, 위 \"🔗 대화 연속성 규칙\"에 따라 기존 내용과 새 자료를 모두 반영한 최종본을 다시 작성하십시오. 다음을 확인하여 반영하십시오.",
+  "1. 활동 구체화/강조 여부",
+  "2. 역량 변경/추가 여부",
+  "3. 표현 수정 및 분량 조절",
+  "수정된 결과도 [Step 2]와 동일하게 글자수와 출력 형식 규칙을 반드시 다시 지키십시오.",
+  "",
+  "# 📝 Examples (Few-shot Learning)",
+  "다음은 우수 작성 사례입니다. 이 톤 앤 매너를 참고하여 작성하십시오.",
+  "",
+  "## Case 1: 소통 및 리더십형",
+  "(학생의 대표 특성) 평소 온화한 성품으로 친구들의 의견을 경청하며, 갈등 상황에서 자신이 먼저 손해를 감수하더라도 화합을 이끌어내는 '서번트 리더'임.",
+  "(구체적 행동 사례) 모둠 탐구 활동 중 역할 분담 문제로 조원 간 언성이 높아졌을 때, 각자의 고충을 들어준 뒤 가장 강도가 높고 힘든 역할을 본인이 맡겠다고 자청하여 조원들의 자발적인 협력을 이끌어냄. 학년 말 대청소 때도 남들이 기피하는 분리수거를 묵묵히 도맡아 처리함.",
+  "(인성 및 학업 역량) 단순히 착한 학생을 넘어, 문제의 본질을 파악하고 대안을 제시하는 문제해결 능력과 공동체를 위해 헌신하는 책임감이 매우 투철함.",
+  "(성장 가능성) 혼자 빛나기보다 주변과 조화를 이루며 시너지를 내는 능력이 탁월하여, 미래 사회가 요구하는 소통형 리더로 성장할 자질이 충분함.",
+  "",
+  "## Case 2: 학업 및 탐구형",
+  "(학생의 대표 특성) 지적 호기심이 왕성하여 질문이 꼬리에 꼬리를 무는 '학구파'이며, 배운 지식을 친구들과 나누는 과정에서 기쁨을 느끼는 '나눔형 인재'임.",
+  "(구체적 행동 사례) 4차 산업혁명에 관심이 많아 스스로 '인공지능아 놀자'라는 학급 신문을 기획·제작하여 친구들에게 최신 기술 트렌드를 소개함. 또한 수학 멘토링 활동에서 멘티가 이해할 때까지 다양한 비유를 들어 설명해주고 직접 변형 문제를 만들어 제공함.",
+  "(인성 및 학업 역량) 궁금한 점은 반드시 메모해두었다가 해결하는 자기주도적 학습 태도와, 자신의 성장을 넘어 타인의 성장을 돕는 이타적인 마음씨를 겸비함.",
+  "(성장 가능성) 학문에 대한 깊이 있는 탐구력과 따뜻한 인성을 두루 갖추고 있어, 향후 공학 기술을 통해 사회적 가치를 창출하는 연구원으로 발전할 것으로 기대됨.",
+  "",
+  "## Case 3: 감성 및 창의형",
+  "(학생의 대표 특성) 풍부한 문학적 감수성과 차분한 성격을 지녔으나, 내면에는 자신이 옳다고 생각하는 가치를 꾸준히 실천에 옮기는 '외유내강형' 학생임.",
+  "(구체적 행동 사례) 지식 다큐멘터리를 즐겨 보며 '우리말 큰사전' 관련 영상을 보고 우리말의 소중함을 알리는 칼럼을 학급 게시판에 연재함. 제주도 진로 체험에서는 제주의 풍광을 담은 시를 창작하여 친구들에게 낭송해 주는 등 예술적 감각을 발휘함.",
+  "(인성 및 학업 역량) 국어 교과 멘토로서 친구가 쓴 글을 꼼꼼히 첨삭해주며 자신감을 북돋아 주는 등, 타인의 감정에 깊이 공감하고 소통하는 능력이 돋보임.",
+  "(성장 가능성) 인간과 사회에 대한 따뜻한 시선과 통찰력을 바탕으로, 사람의 마음을 움직이는 인문학 분야의 전문가로 성장할 가능성이 매우 큼.",
+  "---",
+  "명령: 위 지침을 완벽히 숙지했다면, 바로 이어지는 학생 자료를 바탕으로 [Step 2]에 따라 행동특성 및 종합의견 문단만 출력하십시오. 이후 [새 학생 작성 시작]으로 새 학생 자료가 들어올 때마다 글자수 제한(855~900바이트)과 출력 형식(마크다운 금지, 문단만 출력) 규칙을 매번 다시 확인하십시오."
+].join("\n");
+
+var state = {
+  students: [],
+  savedMap: {},
+  selectedStudentIdx: 0,
+  activeDomainId: '인성',
+  selectedBehaviors: {}
+};
+
+function init() {
+  document.getElementById('masterPromptBox').textContent = MASTER_PROMPT;
+  try {
+    state.students = JSON.parse(localStorage.getItem(STORAGE_ROSTER_KEY) || '[]');
+    state.savedMap = JSON.parse(localStorage.getItem(STORAGE_MEMO_KEY) || '{}');
+  } catch (e) {
+    state.students = [];
+    state.savedMap = {};
+  }
+
+  if (state.students.length === 0) {
+    showPage('roster');
+  } else {
+    fillRosterTextarea();
+    renderAll();
+    loadStudentState(0);
+    showPage('memo');
+  }
+}
+
+function showPage(page) {
+  document.getElementById('pageRoster').classList.toggle('hidden', page !== 'roster');
+  document.getElementById('pageMemo').classList.toggle('hidden', page !== 'memo');
+  document.getElementById('tabRoster').classList.toggle('active', page === 'roster');
+  document.getElementById('tabMemo').classList.toggle('active', page === 'memo');
+}
+
+function loadSampleRoster() {
+  var sample = [
+    '1 김서광', '2 이관광', '3 박민수', '4 최지우', '5 정하늘',
+    '6 강도윤', '7 조서연', '8 윤시우', '9 장예은', '10 임주원'
+  ].join('\n');
+  document.getElementById('rosterInput').value = sample;
+}
+
+function fillRosterTextarea() {
+  var lines = state.students.map(function(s) { return s.num + ' ' + s.name; });
+  document.getElementById('rosterInput').value = lines.join('\n');
+}
+
+function handleSaveRoster() {
+  var raw = document.getElementById('rosterInput').value.trim();
+  if (!raw) { showToast('학생 명단을 입력해 주세요.'); return; }
+  var lines = raw.split(/\r?\n/);
+  var parsed = [];
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i].trim();
+    if (!line) continue;
+    var parts = line.split(/[\s,\t]+/);
+    if (parts.length >= 2 && /^\d+$/.test(parts[0])) {
+      parsed.push({ num: parts[0], name: parts.slice(1).join(' ') });
+    } else {
+      parsed.push({ num: String(parsed.length + 1), name: line });
+    }
+  }
+  state.students = parsed;
+  state.selectedStudentIdx = 0;
+  localStorage.setItem(STORAGE_ROSTER_KEY, JSON.stringify(parsed));
+  renderAll();
+  loadStudentState(0);
+  showPage('memo');
+  showToast(parsed.length + '명의 명단이 브라우저에 저장되었습니다.');
+}
+
+function clearAllBrowserData() {
+  if (!confirm('이 브라우저에 저장된 학생 명단과 모든 행종 메모를 삭제할까요?')) return;
+  localStorage.removeItem(STORAGE_ROSTER_KEY);
+  localStorage.removeItem(STORAGE_MEMO_KEY);
+  state.students = [];
+  state.savedMap = {};
+  state.selectedBehaviors = {};
+  document.getElementById('rosterInput').value = '';
+  document.getElementById('memoInput').value = '';
+  showToast('브라우저 저장 기록이 모두 삭제되었습니다.');
+}
+
+function loadStudentState(idx) {
+  state.selectedStudentIdx = idx;
+  var s = state.students[idx];
+  if (!s) return;
+  var key = s.num + '_' + s.name;
+  var saved = state.savedMap[key];
+  if (saved) {
+    state.selectedBehaviors = JSON.parse(JSON.stringify(saved.selectedBehaviors || {}));
+    document.getElementById('memoInput').value = saved.memo || '';
+  } else {
+    state.selectedBehaviors = {};
+    document.getElementById('memoInput').value = '';
+  }
+  renderAll();
+}
+
+function renderAll() {
+  renderStudents();
+  renderDomains();
+  renderChips();
+  updateSummaryAndOutput();
+}
+
+function renderStudents() {
+  var grid = document.getElementById('studentGrid');
+  grid.innerHTML = '';
+  var doneCount = 0;
+  for (var i = 0; i < state.students.length; i++) {
+    (function(idx) {
+      var s = state.students[idx];
+      var key = s.num + '_' + s.name;
+      var isDone = !!state.savedMap[key];
+      if (isDone) doneCount++;
+      var btn = document.createElement('button');
+      btn.className = 'student-btn' + (idx === state.selectedStudentIdx ? ' active' : '');
+      btn.innerHTML =
+        (isDone ? '<span class="done-badge">✓</span>' : '') +
+        '<span class="num">' + s.num + '</span>' +
+        '<span class="name">' + s.name + '</span>';
+      btn.onclick = function() { loadStudentState(idx); };
+      grid.appendChild(btn);
+    })(i);
+  }
+  document.getElementById('progressText').textContent = doneCount + ' / ' + state.students.length + ' 저장됨';
+  updateStudentBanner();
+}
+
+function updateStudentBanner() {
+  var s = state.students[state.selectedStudentIdx];
+  var banner = document.getElementById('currentStudentBanner');
+  banner.textContent = s ? ('현재 선택: ' + s.num + '번 ' + s.name + ' 학생') : '학생을 먼저 등록해 주세요';
+}
+
+function renderDomains() {
+  var grid = document.getElementById('domainGrid');
+  grid.innerHTML = '';
+  for (var i = 0; i < DOMAINS.length; i++) {
+    (function(d) {
+      var count = (state.selectedBehaviors[d.id] || []).length;
+      var btn = document.createElement('button');
+      btn.className = 'domain-btn' + (d.id === state.activeDomainId ? ' active' : '');
+      btn.innerHTML =
+        '<span class="domain-count' + (count > 0 ? ' show' : '') + '">' + count + '</span>' +
+        '<span class="icon">' + d.icon + '</span>' +
+        '<span class="label">' + d.id + '</span>';
+      btn.onclick = function() {
+        state.activeDomainId = d.id;
+        renderDomains();
+        renderChips();
+      };
+      grid.appendChild(btn);
+    })(DOMAINS[i]);
+  }
+}
+
+function renderChips() {
+  var wrap = document.getElementById('chipWrap');
+  wrap.innerHTML = '';
+  var domain = null;
+  for (var i = 0; i < DOMAINS.length; i++) {
+    if (DOMAINS[i].id === state.activeDomainId) { domain = DOMAINS[i]; break; }
+  }
+  if (!domain) return;
+  document.getElementById('behaviorTitle').textContent = domain.icon + ' ' + domain.id + ' 세부 행동 선택 (복수선택)';
+  var selectedList = state.selectedBehaviors[domain.id] || [];
+
+  for (var j = 0; j < domain.items.length; j++) {
+    (function(text) {
+      var chip = document.createElement('div');
+      var isSel = selectedList.indexOf(text) > -1;
+      chip.className = 'chip' + (isSel ? ' selected' : '');
+      chip.textContent = text;
+      chip.onclick = function() { toggleBehavior(domain.id, text); };
+      wrap.appendChild(chip);
+    })(domain.items[j]);
+  }
+}
+
+function toggleBehavior(domainId, text) {
+  if (!state.selectedBehaviors[domainId]) state.selectedBehaviors[domainId] = [];
+  var arr = state.selectedBehaviors[domainId];
+  var idx = arr.indexOf(text);
+  if (idx > -1) arr.splice(idx, 1);
+  else arr.push(text);
+  renderDomains();
+  renderChips();
+  updateSummaryAndOutput();
+}
+
+function resetCurrentSelection() {
+  state.selectedBehaviors = {};
+  document.getElementById('memoInput').value = '';
+  renderDomains();
+  renderChips();
+  updateSummaryAndOutput();
+}
+
+function buildCombinedText() {
+  var s = state.students[state.selectedStudentIdx];
+  if (!s) return '';
+  var lines = [];
+  lines.push('[새 학생 작성 시작 - 이전 학생과 별개]');
+  lines.push('[학생 정보] ' + s.num + '번 ' + s.name);
+  lines.push('[영역별 관찰 세부 행동]');
+  var hasBehavior = false;
+  for (var i = 0; i < DOMAINS.length; i++) {
+    var d = DOMAINS[i];
+    var list = state.selectedBehaviors[d.id] || [];
+    if (list.length > 0) {
+      hasBehavior = true;
+      lines.push('- ' + d.id + ': ' + list.join(', '));
+    }
+  }
+  if (!hasBehavior) lines.push('- (선택된 세부 행동 없음)');
+  var memo = document.getElementById('memoInput').value.trim();
+  if (memo) {
+    lines.push('[교사 관찰 메모]');
+    lines.push(memo);
+  }
+  return lines.join('\n');
+}
+
+function updateSummaryAndOutput() {
+  var total = 0;
+  var parts = [];
+  for (var i = 0; i < DOMAINS.length; i++) {
+    var d = DOMAINS[i];
+    var list = state.selectedBehaviors[d.id] || [];
+    if (list.length > 0) {
+      total += list.length;
+      parts.push('<b>' + d.id + '</b>(' + list.length + ')');
+    }
+  }
+  document.getElementById('selectedTotalCount').textContent = '총 ' + total + '개 선택';
+  var sumBox = document.getElementById('selectedSummary');
+  if (total > 0) {
+    sumBox.classList.remove('hidden');
+    sumBox.innerHTML = '선택된 영역: ' + parts.join(' · ');
+  } else {
+    sumBox.classList.add('hidden');
+  }
+  document.getElementById('combinedOutput').textContent = buildCombinedText();
+}
+
+document.getElementById('memoInput').addEventListener('input', updateSummaryAndOutput);
+
+function handleSaveMemo() {
+  var s = state.students[state.selectedStudentIdx];
+  if (!s) { showToast('먼저 학생 명단을 등록해 주세요.'); return; }
+  var memo = document.getElementById('memoInput').value.trim();
+  var hasSel = false;
+  for (var k in state.selectedBehaviors) {
+    if (state.selectedBehaviors[k] && state.selectedBehaviors[k].length > 0) { hasSel = true; break; }
+  }
+  if (!hasSel && !memo) {
+    showToast('세부 행동을 선택하거나 메모를 입력해 주세요.');
+    return;
+  }
+  var combined = buildCombinedText();
+  var key = s.num + '_' + s.name;
+  state.savedMap[key] = {
+    selectedBehaviors: JSON.parse(JSON.stringify(state.selectedBehaviors)),
+    memo: memo,
+    combined: combined,
+    updatedAt: new Date().toLocaleString()
+  };
+  localStorage.setItem(STORAGE_MEMO_KEY, JSON.stringify(state.savedMap));
+  document.getElementById('combinedOutput').textContent = combined;
+  renderStudents();
+  showToast(s.name + ' 학생 메모가 내 브라우저에 저장되었습니다!');
+}
+
+function copyText_(text, msg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function() { showToast(msg); });
+  } else {
+    var ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    showToast(msg);
+  }
+}
+
+function copyStudentOnly() {
+  var text = document.getElementById('combinedOutput').textContent;
+  copyText_(text, '📋 학생 메모가 복사되었습니다. 사용하시는 AI에 붙여넣으세요!');
+}
+
+function copyMasterAndStudent() {
+  var studentText = document.getElementById('combinedOutput').textContent;
+  copyText_(MASTER_PROMPT + '\n\n' + studentText, '🚀 마스터 프롬프트 + 학생 메모가 함께 복사되었습니다!');
+}
+
+function copyAllSavedMemos() {
+  var out = [];
+  for (var i = 0; i < state.students.length; i++) {
+    var s = state.students[i];
+    var saved = state.savedMap[s.num + '_' + s.name];
+    if (saved && saved.combined) {
+      out.push(saved.combined);
+    }
+  }
+  if (out.length === 0) {
+    showToast('아직 저장된 메모가 없습니다.');
+    return;
+  }
+  copyText_(out.join('\n\n====================\n\n'), '📦 저장된 ' + out.length + '명의 전체 메모가 복사되었습니다!');
+}
+
+function toggleMasterPrompt() {
+  document.getElementById('masterPromptBox').classList.toggle('hidden');
+}
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2200);
+}
+
+init();
+</script>
+</body>
+</html>
